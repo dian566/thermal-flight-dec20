@@ -199,7 +199,7 @@ function drawThermal(ctx, state, thermal, index, t, isNext) {
     ctx.beginPath();
     ctx.ellipse(base.x, y, w, w * 0.16, 0, Math.PI * (0.05 + phase * 0.6), Math.PI * (1.25 + phase * 0.6));
     ctx.strokeStyle = `rgba(${gold},${alpha})`;
-    ctx.lineWidth = Math.max(2, Math.min(7, 9 * base.scale));
+    ctx.lineWidth = Math.max(3, Math.min(9, 11 * base.scale));
     ctx.lineCap = 'round';
     ctx.stroke();
   }
@@ -213,6 +213,26 @@ function drawThermal(ctx, state, thermal, index, t, isNext) {
     ctx.arc(x, y, Math.max(1.4, 4.5 * base.scale), 0, Math.PI * 2);
     ctx.fillStyle = `rgba(255,226,140,${0.95 - phase * 0.6})`;
     ctx.fill();
+  }
+
+  // Birds circling in the lift — the oldest thermal marker there is.
+  if (!done) {
+    ctx.strokeStyle = 'rgba(38,44,66,0.9)';
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 5; i++) {
+      const phase = ((t * 0.00016 + i / 5) % 1);
+      const ang = phase * Math.PI * 2 + i;
+      const bx = base.x + Math.cos(ang) * halfW * 0.85;
+      const by = base.y - (0.35 + 0.45 * phase) * (base.y - top.y) + Math.sin(ang) * 14;
+      const flap = Math.sin(t * 0.012 + i * 2.1) * 5;
+      const bs = Math.max(10, Math.min(22, 24 * base.scale));
+      ctx.lineWidth = Math.max(2, bs * 0.22);
+      ctx.beginPath();
+      ctx.moveTo(bx - bs, by + flap);
+      ctx.quadraticCurveTo(bx - bs * 0.35, by - bs * 0.55, bx, by);
+      ctx.quadraticCurveTo(bx + bs * 0.35, by - bs * 0.55, bx + bs, by + flap);
+      ctx.stroke();
+    }
   }
   // Cumulus cap where the thermal tops out.
   ctx.fillStyle = 'rgba(255,255,255,0.92)';
@@ -256,7 +276,7 @@ function drawStorm(ctx, state, t) {
   // The storm is BEHIND you: it eats in from the top corners, closer = darker,
   // with rain streaks and lightning. The gauge says exactly how close.
   const closeness = Math.max(0, Math.min(1, 1 - state.stormGap / 900));
-  const depth = 90 + closeness * 300;
+  const depth = 150 + closeness * 380;
   for (const side of [0, 1]) {
     const x0 = side ? W : 0;
     const grad = ctx.createRadialGradient(x0, -40, 40, x0, -40, depth + 320);
@@ -271,7 +291,7 @@ function drawStorm(ctx, state, t) {
       const cx = side ? W - i * (depth / 6) - 20 : i * (depth / 6) + 20;
       const cy = 6 + Math.sin(t * 0.001 + i * 1.7 + side * 3) * 10 + i * 7;
       ctx.beginPath();
-      ctx.ellipse(cx, cy, 95 - i * 7, 46 - i * 3, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy, 135 - i * 9, 62 - i * 4, 0, 0, Math.PI * 2);
       ctx.fill();
     }
   }
